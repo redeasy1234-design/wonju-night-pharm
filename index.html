@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>원주밤약국 · 원주시 심야·휴일 약국 맞춤 안내</title>
+  <!-- Tailwind CSS CDN 및 다크모드 class 전략 활성화 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    body {
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .pharmacy-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .pharmacy-card:hover {
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- 상단 네비게이션 헤더 -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-emerald-100 dark:border-slate-800 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-sm shadow-emerald-600/30 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              원주<span class="text-emerald-600 dark:text-emerald-400">밤약국</span>
+            </h1>
+            <span class="hidden sm:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800">
+              실시간 백엔드 연동
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">지역별 심야·휴일 운영 약국 실시간 조회 및 최단거리 추천</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="openApiModalBtn"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-emerald-300 dark:border-slate-700 transition flex items-center gap-1.5"
+        >
+          <span id="backendStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="backendStatusLabel">백엔드 서버 연결</span>
+        </button>
+
+        <button
+          id="themeToggleBtn"
+          type="button"
+          aria-label="다크모드 전환"
+          class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-amber-300 transition"
+        >
+          <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- 응급실 안내 배너 -->
+    <div class="rounded-2xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900/60 p-4 shadow-sm flex items-start gap-3">
+      <div class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5 font-bold">
+        !
+      </div>
+      <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+        <strong class="text-amber-700 dark:text-amber-400">위급 증상 시 응급실 우선 방문:</strong>
+        호흡곤란, 심한 흉통, 의식 저하, 고열 지속 시에는 약국 대신
+        <span class="font-semibold underline decoration-emerald-500">원주세브란스기독병원 권역응급의료센터(033-741-0119)</span> 또는
+        <span class="font-semibold underline decoration-emerald-500">원주의료원 응급실</span>을 즉시 이용하세요.
+      </div>
+    </div>
+
+    <!-- 0. 실시간 지역 검색 섹션 -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border-2 border-emerald-500/80 dark:border-emerald-700 p-5 shadow-sm space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+            <span>🔍 실시간 지역별 약국 조회</span>
+            <span id="currentRegionBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+              현재 조회: 원주시 (기본 데이터)
+            </span>
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            검색할 지역명을 입력하면 백엔드(GAS)가 공공데이터 API에서 해당 지역 약국만 실시간으로 불러와 스프레드시트에 기록합니다.
+          </p>
+        </div>
+      </div>
+
+      <form id="regionSearchForm" class="flex flex-col sm:flex-row gap-2">
+        <input
+          id="regionQueryInput"
+          type="text"
+          value="원주시"
+          placeholder="지역명 입력 (예: 원주시, 원주시 단구동, 춘천시)"
+          class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        />
+        <button
+          id="regionSearchBtn"
+          type="submit"
+          class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition shrink-0"
+        >
+          해당 지역 실시간 조회
+        </button>
+      </form>
+
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <span class="text-slate-400 mr-1">추천 검색어:</span>
+        <button type="button" data-region="원주시" class="quick-region-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 dark:bg-slate-800 dark:text-slate-300">원주시 전체</button>
+        <button type="button" data-region="원주시 흥업면" class="quick-region-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 dark:bg-slate-800 dark:text-slate-300">원주시 흥업면</button>
+        <button type="button" data-region="원주시 단구동" class="quick-region-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 dark:bg-slate-800 dark:text-slate-300">원주시 단구동</button>
+        <button type="button" data-region="원주시 무실동" class="quick-region-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 dark:bg-slate-800 dark:text-slate-300">원주시 무실동</button>
+      </div>
+    </section>
+
+    <!-- 1. 내 위치 기반 최단거리 추천 섹션 -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-slate-800 p-5 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            내 위치 기준 최단거리 약국 추천
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            현재 GPS 위치를 잡거나 원주시 주요 거점을 선택하면 가장 가까운 영업 약국을 계산합니다.
+          </p>
+        </div>
+
+        <button
+          id="detectGpsBtn"
+          type="button"
+          class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-emerald-600/20 transition flex items-center justify-center gap-1.5 shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2m10-10h-2M4 12H2m15.364-6.364l-1.414 1.414M8.05 15.95l-1.414 1.414m0-11.314l1.414 1.414m9.9 9.9l1.414 1.414M12 8a4 4 0 100 8 4 4 0 000-8z" />
+          </svg>
+          <span>내 현재 GPS 위치로 찾기</span>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">빠른 위치 선택:</span>
+        <button type="button" data-preset="gwnu" class="preset-loc-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 dark:bg-slate-800 dark:text-emerald-300 dark:border-slate-700 transition">
+          강릉원주대 원주캠퍼스(흥업)
+        </button>
+        <button type="button" data-preset="station" class="preset-loc-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 transition">
+          원주역 (무실동)
+        </button>
+        <button type="button" data-preset="dangu" class="preset-loc-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 transition">
+          단구동 롯데시네마 일대
+        </button>
+        <button type="button" data-preset="terminal" class="preset-loc-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 transition">
+          원주시외버스터미널 (단계동)
+        </button>
+      </div>
+
+      <div id="nearestHighlightBox" class="rounded-xl bg-gradient-to-r from-emerald-50 via-teal-50/60 to-white dark:from-emerald-950/50 dark:via-slate-800/80 dark:to-slate-900 border border-emerald-200 dark:border-emerald-800/70 p-4"></div>
+    </section>
+
+    <!-- 2. 상세 조건 필터 및 검색 바 -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div>
+          <label for="dongFilter" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">원주시 행정구역</label>
+          <select id="dongFilter" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="ALL">원주시 전체</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="dayFilter" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">방문 요일 / 공휴일</label>
+          <select id="dayFilter" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="mon">월요일</option>
+            <option value="tue">화요일</option>
+            <option value="wed">수요일</option>
+            <option value="thu">목요일</option>
+            <option value="fri">금요일</option>
+            <option value="sat">토요일</option>
+            <option value="sun">일요일</option>
+            <option value="holiday">공휴일</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="timeFilter" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">방문 예정 시각</label>
+          <div class="flex gap-1.5">
+            <input
+              id="timeFilter"
+              type="time"
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+            <button
+              id="setNowTimeBtn"
+              type="button"
+              title="현재 요일과 시각으로 자동 설정"
+              class="px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-emerald-300 dark:border-slate-700 text-xs font-bold shrink-0 transition"
+            >
+              지금
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="keywordInput" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">약국명 · 키워드 검색</label>
+          <input
+            id="keywordInput"
+            type="text"
+            placeholder="예: 온누리, 365, 심야, 흥업"
+            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div class="flex flex-wrap items-center gap-4">
+          <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium cursor-pointer select-none">
+            <input id="onlyOpenCheckbox" type="checkbox" checked class="w-4 h-4 rounded accent-emerald-600" />
+            <span>선택 시각 <strong class="text-emerald-600 dark:text-emerald-400">영업 중</strong>만 보기</span>
+          </label>
+
+          <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium cursor-pointer select-none">
+            <input id="onlyNightCheckbox" type="checkbox" class="w-4 h-4 rounded accent-emerald-600" />
+            <span>심야 운영(21시 이후 마감)만</span>
+          </label>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs">
+          <span class="text-slate-500 dark:text-slate-400">정렬:</span>
+          <select id="sortSelect" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 font-semibold text-slate-700 dark:text-slate-200">
+            <option value="distance">최단거리순</option>
+            <option value="closing">늦게 닫는 순</option>
+            <option value="name">가나다순</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 1:1 비교 패널 -->
+    <section id="compareSection" class="hidden rounded-2xl bg-white dark:bg-slate-900 border-2 border-emerald-500 p-5 shadow-md space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-emerald-700 dark:text-emerald-400 flex items-center gap-2">
+          <span>선택 약국 1:1 상세 비교</span>
+          <span id="compareCountBadge" class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60">0/2</span>
+        </h3>
+        <button id="clearCompareBtn" type="button" class="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 underline">
+          비교 초기화
+        </button>
+      </div>
+      <div id="compareTableContainer" class="overflow-x-auto"></div>
+    </section>
+
+    <!-- 4. 검색된 약국 카드 목록 -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+          약국 목록 <span id="resultCountText" class="text-emerald-600 dark:text-emerald-400 ml-1">0곳</span>
+        </h2>
+        <span class="text-xs text-slate-500 dark:text-slate-400">카드를 클릭하면 API 전체 상세정보를 볼 수 있습니다</span>
+      </div>
+
+      <div id="pharmacyGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-5 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
+    <p>원주밤약국 · 데이터 출처: 공공데이터포털(국립중앙의료원 전국 약국 정보 조회 서비스)</p>
+    <p class="mt-1">방문 전 반드시 약국 대표전화로 실제 영업 여부 및 상비약 재고를 확인하시기 바랍니다.</p>
+  </footer>
+
+  <!-- 모달 1: 오픈 API 전체 필드 상세 정보 모달 -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-xl w-full max-h-[88vh] overflow-y-auto shadow-2xl p-6 space-y-5">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+        <div>
+          <span id="modalDongBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"></span>
+          <h3 id="modalTitle" class="text-xl font-extrabold text-slate-900 dark:text-white mt-2"></h3>
+          <p id="modalHpid" class="text-[11px] text-slate-400 font-mono mt-0.5"></p>
+        </div>
+        <button id="closeDetailModalBtn" type="button" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300">
+          ✕
+        </button>
+      </div>
+
+      <div id="modalBodyContent" class="space-y-4 text-sm"></div>
+
+      <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-2 justify-end">
+        <a id="modalCallLink" href="#" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold">
+          전화 걸기
+        </a>
+        <a id="modalMapLink" href="#" target="_blank" rel="noreferrer" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+          카카오맵 길찾기 →
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 2: 백엔드(GAS) 서버 URL 연동 설정 모달 -->
+  <div id="apiConfigModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-lg w-full shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white">백엔드(GAS) 실시간 서버 연결</h3>
+        <button id="closeApiModalBtn" type="button" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        보안을 위해 오픈 API 키는 프론트엔드에 입력하지 않고 <strong>Google Apps Script(GAS) 백엔드</strong>에만 보관합니다. 배포된 GAS 웹 앱 URL을 연결하면 지역 검색 시 실시간으로 데이터를 가져옵니다.
+      </p>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Google Apps Script 웹 앱 URL (/exec)</label>
+          <input
+            id="gasUrlInput"
+            type="url"
+            placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-xs"
+          />
+        </div>
+      </div>
+
+      <div id="apiStatusMessage" class="text-xs font-medium text-emerald-600 dark:text-emerald-400"></div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="resetSampleDataBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+          기본 샘플로 전환
+        </button>
+        <button id="fetchLiveApiBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+          백엔드 연결 및 조회
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 알림 메시지 박스 -->
+  <div id="toastBox" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-emerald-600 text-white text-xs font-semibold shadow-lg"></div>
+
+  <!-- 모바일/데스크톱 하단 플로팅 1:1 비교 바 -->
+  <div id="floatingCompareBar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 hidden w-[calc(100%-2rem)] max-w-md rounded-2xl bg-slate-900/95 dark:bg-emerald-950/95 backdrop-blur border border-emerald-500/50 text-white px-4 py-3 shadow-xl flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2 text-xs">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span id="floatingCompareText" class="font-bold">1개 약국 선택됨</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="floatingClearBtn" type="button" class="text-[11px] text-slate-300 hover:text-white underline">해제</button>
+      <button id="floatingJumpBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">
+        비교표 보기 ↑
+      </button>
+    </div>
+  </div>
+
+  <!-- 모듈화된 JS 파일 순차 로드 -->
+  <script src="./js/config.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
