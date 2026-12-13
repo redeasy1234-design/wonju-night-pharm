@@ -6,7 +6,8 @@
 const APP_CONFIG = {
   // ▼ 아래 따옴표 안에 Google Apps Script에서 배포한 웹 앱 URL(https://script.google.com/macros/s/.../exec)을 붙여넣으세요.
   // 여기에 URL을 넣어두면 웹에 접속하는 모든 사용자가 별도 등록 절차 없이 즉시 실시간 API와 연동됩니다.
-  DEFAULT_GAS_BACKEND_URL: '여기에_발급받은_GAS_웹앱_URL을_붙여넣으세요',
+  DEFAULT_GAS_BACKEND_URL: 'https://script.google.com/macros/s/AKfycbwURBFyZ5HS41teI-AcANcjCWECfuGFbzIsMCLWyHj3ZNLzqrMehdCWpji4MvkW0h8Y/exec
+AKfycbwURBFyZ5HS41teI-AcANcjCWECfuGFbzIsMCLWyHj3ZNLzqrMehdCWpji4MvkW0h8Y',
   STORAGE_KEY_GAS_URL: 'wonju_pharm_gas_url',
   STORAGE_KEY_THEME: 'wonju_pharm_theme',
   DEFAULT_REGION: '원주시',
