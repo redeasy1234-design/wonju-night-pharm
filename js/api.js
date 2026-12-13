@@ -4,6 +4,10 @@
  */
 
 const PharmacyApi = {
+  isValidBackendUrl(url) {
+    return typeof url === 'string' && url.startsWith('https://script.google.com/');
+  },
+
   /**
    * 백엔드(GAS) URL을 통해 특정 지역의 약국 정보를 실시간 조회
    * @param {string} gasBackendUrl - 배포된 GAS 웹 앱 URL
@@ -14,8 +18,8 @@ const PharmacyApi = {
     const cleanRegion = (regionQuery || APP_CONFIG.DEFAULT_REGION).trim();
 
     // 백엔드 URL이 미설정된 경우 내장 샘플 데이터에서 키워드 필터링 반환
-    if (!gasBackendUrl) {
-      const tokens = cleanRegion.split(/\s+/);
+    if (!this.isValidBackendUrl(gasBackendUrl)) {
+      const tokens = cleanRegion.replace(/전체/g, '').trim().split(/\s+/).filter(Boolean);
       const matched = INITIAL_PHARMACIES.filter((p) =>
         tokens.every((t) => `${p.dutyAddr} ${p.dong}`.includes(t))
       );
