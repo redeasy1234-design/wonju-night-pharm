@@ -4,33 +4,37 @@
  */
 
 const APP_CONFIG = {
-  // ▼ 아래 따옴표 안에 Google Apps Script에서 배포한 웹 앱 URL(https://script.google.com/macros/s/.../exec)을 붙여넣으세요.
-  // 여기에 URL을 넣어두면 웹에 접속하는 모든 사용자가 별도 등록 절차 없이 즉시 실시간 API와 연동됩니다.
-DEFAULT_GAS_BACKEND_URL: 'https://script.google.com/macros/s/AKfycbwURBFyZ5HS41teI-AcANcjCWECfuGFbzIsMCLWyHj3ZNLzqrMehdCWpji4MvkW0h8Y/exec',
+  // ▼ 따옴표 안에 Google Apps Script에서 배포한 웹 앱 URL(https://script.google.com/macros/s/.../exec)을 한 줄로 입력하세요.
+  DEFAULT_GAS_BACKEND_URL: 'https://script.google.com/macros/s/AKfycbwURBFyZ5HS41teI-AcANcjCWECfuGFbzIsMCLWyHj3ZNLzqrMehdCWpji4MvkW0h8Y/exec',
   STORAGE_KEY_GAS_URL: 'wonju_pharm_gas_url',
   STORAGE_KEY_THEME: 'wonju_pharm_theme',
+  STORAGE_KEY_RECENT_REGIONS: 'wonju_pharm_recent_regions',
+  STORAGE_KEY_FAVORITE_DONGS: 'wonju_pharm_favorite_dongs',
   DEFAULT_REGION: '원주시',
   DEFAULT_TIME: '21:30',
+
+  // 원주시 주요 거점 좌표 프리셋
+  PRESET_LOCATIONS: [
+    { id: 'gwnu', name: '강릉원주대 원주캠퍼스(흥업)', lat: 37.3051, lon: 127.9226 },
+    { id: 'station', name: '원주역(무실동)', lat: 37.3292, lon: 127.9154 },
+    { id: 'dangu', name: '단구동 롯데시네마 일대', lat: 37.3235, lon: 127.9538 },
+    { id: 'terminal', name: '원주시외버스터미널(단계동)', lat: 37.3452, lon: 127.9304 }
+  ],
+
+  // 원주시 자주 찾는 동네 빠른 선택 목록
+  QUICK_DONGS: ['무실동', '단구동', '흥업면', '단계동', '반곡동', '태장동'],
+
+  DAY_META: [
+    { key: '1', label: '월요일', short: '월' },
+    { key: '2', label: '화요일', short: '화' },
+    { key: '3', label: '수요일', short: '수' },
+    { key: '4', label: '목요일', short: '목' },
+    { key: '5', label: '금요일', short: '금' },
+    { key: '6', label: '토요일', short: '토' },
+    { key: '7', label: '일요일', short: '일' },
+    { key: '8', label: '공휴일', short: '공휴일' }
+  ]
 };
-
-const LOCATION_PRESETS = {
-  gwnu: { name: '강릉원주대 원주캠퍼스(흥업)', lat: 37.3048, lon: 127.9225 },
-  station: { name: '원주역 (무실동)', lat: 37.3324, lon: 127.9261 },
-  dangu: { name: '단구동 롯데시네마 일대', lat: 37.3235, lon: 127.9532 },
-  terminal: { name: '원주시외버스터미널 (단계동)', lat: 37.3446, lon: 127.9312 },
-};
-
-const DAY_META = [
-  { key: 'mon', label: '월요일', s: 'dutyTime1s', c: 'dutyTime1c' },
-  { key: 'tue', label: '화요일', s: 'dutyTime2s', c: 'dutyTime2c' },
-  { key: 'wed', label: '수요일', s: 'dutyTime3s', c: 'dutyTime3c' },
-  { key: 'thu', label: '목요일', s: 'dutyTime4s', c: 'dutyTime4c' },
-  { key: 'fri', label: '금요일', s: 'dutyTime5s', c: 'dutyTime5c' },
-  { key: 'sat', label: '토요일', s: 'dutyTime6s', c: 'dutyTime6c' },
-  { key: 'sun', label: '일요일', s: 'dutyTime7s', c: 'dutyTime7c' },
-  { key: 'holiday', label: '공휴일', s: 'dutyTime8s', c: 'dutyTime8c' },
-];
-
 const INITIAL_PHARMACIES = [
   {
     hpid: 'C2100412',
