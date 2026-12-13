@@ -3,8 +3,17 @@
  * 애플리케이션 상태 관리, 거리 계산(Haversine), 영업시간 판별, DOM 렌더링 및 이벤트 바인딩
  */
 
+function resolveInitialBackendUrl() {
+  const saved = localStorage.getItem(APP_CONFIG.STORAGE_KEY_GAS_URL);
+  if (PharmacyApi.isValidBackendUrl(saved)) return saved;
+  if (PharmacyApi.isValidBackendUrl(APP_CONFIG.DEFAULT_GAS_BACKEND_URL)) {
+    return APP_CONFIG.DEFAULT_GAS_BACKEND_URL;
+  }
+  return '';
+}
+
 const state = {
-  gasBackendUrl: localStorage.getItem(APP_CONFIG.STORAGE_KEY_GAS_URL) || APP_CONFIG.DEFAULT_GAS_BACKEND_URL,
+  gasBackendUrl: resolveInitialBackendUrl(),
   currentRegion: APP_CONFIG.DEFAULT_REGION,
   pharmacies: [...INITIAL_PHARMACIES],
   userLocation: { ...LOCATION_PRESETS.gwnu },
@@ -105,7 +114,6 @@ function getDaySchedule(pharm, dayKey) {
   const remainingMins = isOpen ? closeMins - targetMins : -1;
   const isClosingSoon = isOpen && remainingMins <= 60;
 
-  // 08:00(480분) ~ 익일 02:00(1560분) 기준 18시간 타임라인 바 비율 계산
   const windowStart = 8 * 60;
   const windowSpan = 18 * 60;
   const clampedStart = Math.max(windowStart, Math.min(windowStart + windowSpan, startMins));
@@ -314,7 +322,6 @@ function renderPharmacyGrid(processedList) {
                 운영시간: ${p.schedule.text}
               </p>
 
-              <!-- 시각적 운영시간 타임라인 바 (08:00 ~ 익일 02:00 기준) -->
               <div class="mt-2 space-y-1">
                 <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden relative">
                   <div
@@ -530,9 +537,9 @@ function updatePresetButtonsUI() {
 function updateBackendIndicator() {
   const dot = document.getElementById('backendStatusDot');
   const label = document.getElementById('backendStatusLabel');
-  if (state.gasBackendUrl) {
+  if (PharmacyApi.isValidBackendUrl(state.gasBackendUrl)) {
     dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
-    label.textContent = '백엔드 연결됨';
+    label.textContent = '실시간 API 연동됨';
   } else {
     dot.className = 'w-2 h-2 rounded-full bg-amber-500';
     label.textContent = '백엔드 서버 연결';
@@ -560,7 +567,7 @@ async function handleRegionSearch(regionText) {
 
     if (result.mode === 'sample') {
       badgeEl.textContent = `현재 조회: ${queryRegion} (샘플 모드 · 백엔드 미연결)`;
-      showToast('우측 상단 [백엔드 서버 연결]에 GAS URL을 등록하면 모든 지역이 실시간 조회됩니다.');
+      showToast('js/config.js에 GAS 웹 앱 URL을 설정하면 접속 즉시 실시간 연동됩니다.');
     } else {
       badgeEl.textContent = `실시간 조회 완료: ${queryRegion} (${result.pharmacies.length}곳)`;
       showToast(`'${queryRegion}' 지역 약국 ${result.pharmacies.length}곳을 실시간으로 불러왔습니다.`);
@@ -579,7 +586,7 @@ async function saveAndConnectBackend() {
   const inputUrl = document.getElementById('gasUrlInput').value.trim();
   const statusEl = document.getElementById('apiStatusMessage');
 
-  if (!inputUrl || !inputUrl.startsWith('https://script.google.com/')) {
+  if (!PharmacyApi.isValidBackendUrl(inputUrl)) {
     statusEl.textContent = '올바른 Google Apps Script 웹 앱 URL(https://script.google.com/...)을 입력해 주세요.';
     return;
   }
@@ -595,7 +602,6 @@ async function saveAndConnectBackend() {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  // 다크모드 초기화
   const htmlEl = document.documentElement;
   if (localStorage.getItem(APP_CONFIG.STORAGE_KEY_THEME) === 'dark') {
     htmlEl.classList.add('dark');
@@ -607,7 +613,6 @@ window.addEventListener('DOMContentLoaded', () => {
     localStorage.setItem(APP_CONFIG.STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
   });
 
-  // GPS 현재 위치 감지
   document.getElementById('detectGpsBtn').addEventListener('click', () => {
     if (!navigator.geolocation) {
       showToast('이 브라우저에서는 위치 정보(GPS)를 지원하지 않습니다.');
@@ -634,7 +639,6 @@ window.addEventListener('DOMContentLoaded', () => {
     );
   });
 
-  // 원주시 거점 빠른 선택 버튼
   document.querySelectorAll('.preset-loc-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const key = btn.dataset.preset;
@@ -649,7 +653,6 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // 필터 컨트롤 바인딩
   document.getElementById('dayFilter').value = state.selectedDay;
   document.getElementById('timeFilter').value = state.selectedTime;
 
@@ -703,7 +706,6 @@ window.addEventListener('DOMContentLoaded', () => {
     if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
-  // 상세 모달 제어
   const detailModal = document.getElementById('detailModal');
   document.getElementById('closeDetailModalBtn').addEventListener('click', () => {
     detailModal.classList.add('hidden');
@@ -716,7 +718,6 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // 백엔드 연결 모달 제어
   const apiModal = document.getElementById('apiConfigModal');
   document.getElementById('openApiModalBtn').addEventListener('click', () => {
     document.getElementById('gasUrlInput').value = state.gasBackendUrl;
@@ -741,7 +742,6 @@ window.addEventListener('DOMContentLoaded', () => {
     document.getElementById('apiStatusMessage').textContent = '백엔드 연결이 해제되고 기본 샘플 데이터로 전환되었습니다.';
   });
 
-  // 지역 실시간 검색 폼 및 추천 검색어 바인딩
   document.getElementById('regionSearchForm').addEventListener('submit', (e) => {
     e.preventDefault();
     handleRegionSearch(document.getElementById('regionQueryInput').value);
@@ -755,12 +755,12 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // 초기 화면 렌더링
   updateBackendIndicator();
   populateDongDropdown();
   renderAll();
 
-  if (state.gasBackendUrl) {
+  // 백엔드 URL이 설정되어 있으면 접속 즉시 실시간 데이터 자동 로드
+  if (PharmacyApi.isValidBackendUrl(state.gasBackendUrl)) {
     handleRegionSearch(state.currentRegion);
   }
 });
